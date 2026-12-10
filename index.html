@@ -3307,6 +3307,133 @@ function drawBox(c,x,y,s,color,opts){
     c.beginPath(); c.arc(e2x+dir.x*pOff-eR*0.22,e2y+dir.y*pOff-eR*0.22,eR*0.22,0,Math.PI*2); c.fill();
   }
 }
+/* ===== 颜料瓶（paintbottle）绘制 =====
+ * 造型：细颈玻璃瓶，瓶身里装着该颜色的颜料，液面微微晃动。
+ * 只用 hexToRgba / shade 两个既有工具，不引入新依赖。
+ * 和箱子刻意做出区分：箱子是方形的，瓶子是圆的 + 有瓶颈，一眼就能分。
+ */
+function drawPaintBottle(c, x, y, s, color, t){
+  const col = COLOR_HEX[color] || '#f2ede4';
+  const cx = x + s*0.5;
+  const bob = Math.sin((t||0)*2.2 + x*0.4 + y*0.3) * s*0.012;
+  const cy = y + s*0.5 + bob;
+  const bw = s*0.34;              // 瓶身宽
+  const bh = s*0.36;              // 瓶身高
+  const nw = s*0.14;              // 瓶颈宽
+  const nh = s*0.13;              // 瓶颈高
+  const r  = bw*0.30;             // 瓶身圆角
+  const bodyTop = cy - bh*0.5 + nh*0.55;
+  const bodyY = bodyTop;
+  const neckY = bodyY - nh;
+
+  // 地面投影
+  c.save();
+  c.globalAlpha = 0.35;
+  c.fillStyle = '#000';
+  c.beginPath();
+  c.ellipse(cx, y + s*0.86, bw*0.52, s*0.07, 0, 0, Math.PI*2);
+  c.fill();
+  c.restore();
+
+  // 外发光（颜料在发亮）
+  const glow = c.createRadialGradient(cx, cy, bw*0.2, cx, cy, bw*1.5);
+  glow.addColorStop(0, hexToRgba(col, 0.35));
+  glow.addColorStop(0.6, hexToRgba(col, 0.12));
+  glow.addColorStop(1, hexToRgba(col, 0));
+  c.fillStyle = glow;
+  c.beginPath(); c.arc(cx, cy, bw*1.5, 0, Math.PI*2); c.fill();
+
+  // 瓶身玻璃外轮廓（先铺一层浅色玻璃底）
+  c.save();
+  rRect(c, cx-bw*0.5, bodyY, bw, bh, r);
+  const glass = c.createLinearGradient(cx-bw*0.5, bodyY, cx+bw*0.5, bodyY+bh);
+  glass.addColorStop(0, 'rgba(255,255,255,0.55)');
+  glass.addColorStop(0.45, 'rgba(235,240,245,0.30)');
+  glass.addColorStop(1, 'rgba(200,210,220,0.42)');
+  c.fillStyle = glass;
+  c.fill();
+  c.restore();
+
+  // 瓶内颜料（从瓶底往上装到 78%，液面轻微晃动）
+  const liquidH = bh*0.78;
+  const liquidY = bodyY + bh - liquidH;
+  c.save();
+  rRect(c, cx-bw*0.5, bodyY, bw, bh, r);
+  c.clip();
+  const lg = c.createLinearGradient(cx, liquidY, cx, bodyY+bh);
+  lg.addColorStop(0, shade(col, 0.30));
+  lg.addColorStop(0.5, col);
+  lg.addColorStop(1, shade(col, -0.30));
+  c.fillStyle = lg;
+  const wave = Math.sin((t||0)*3.1 + x*0.5) * bh*0.035;
+  c.beginPath();
+  c.moveTo(cx-bw*0.5, bodyY+bh);
+  c.lineTo(cx-bw*0.5, liquidY + wave);
+  c.quadraticCurveTo(cx, liquidY - wave*1.6, cx+bw*0.5, liquidY + wave);
+  c.lineTo(cx+bw*0.5, bodyY+bh);
+  c.closePath();
+  c.fill();
+  // 液面高光
+  c.strokeStyle = 'rgba(255,255,255,0.75)';
+  c.lineWidth = Math.max(1, s*0.016);
+  c.beginPath();
+  c.moveTo(cx-bw*0.44, liquidY + wave*0.9);
+  c.quadraticCurveTo(cx, liquidY - wave*1.4, cx+bw*0.44, liquidY + wave*0.9);
+  c.stroke();
+  // 玻璃上的竖向高光
+  c.fillStyle = 'rgba(255,255,255,0.55)';
+  rRect(c, cx-bw*0.34, bodyY+bh*0.12, bw*0.13, bh*0.62, bw*0.065);
+  c.fill();
+  c.restore();
+
+  // 瓶颈 + 瓶口
+  c.fillStyle = 'rgba(240,244,248,0.55)';
+  rRect(c, cx-nw*0.5, neckY, nw, nh+bh*0.06, nw*0.30);
+  c.fill();
+  c.strokeStyle = 'rgba(0,0,0,0.55)';
+  c.lineWidth = Math.max(1, s*0.014);
+  rRect(c, cx-nw*0.5, neckY, nw, nh+bh*0.06, nw*0.30);
+  c.stroke();
+  // 瓶颈里也装一点颜料
+  c.fillStyle = col;
+  c.globalAlpha = 0.85;
+  rRect(c, cx-nw*0.5+s*0.014, neckY+bh*0.03, nw-s*0.028, nh*0.55, nw*0.2);
+  c.fill();
+  c.globalAlpha = 1;
+  // 瓶塞
+  c.fillStyle = '#c8a06a';
+  rRect(c, cx-nw*0.62, neckY-nh*0.30, nw*1.24, nh*0.34, nw*0.20);
+  c.fill();
+  c.strokeStyle = 'rgba(0,0,0,0.6)';
+  c.lineWidth = Math.max(1, s*0.012);
+  rRect(c, cx-nw*0.62, neckY-nh*0.30, nw*1.24, nh*0.34, nw*0.20);
+  c.stroke();
+
+  // 瓶身描边
+  c.strokeStyle = 'rgba(0,0,0,0.72)';
+  c.lineWidth = Math.max(1.5, s*0.022);
+  rRect(c, cx-bw*0.5, bodyY, bw, bh, r);
+  c.stroke();
+
+  // 标签（腰带）——让"这是一瓶颜料"更明确
+  c.save();
+  rRect(c, cx-bw*0.5, bodyY, bw, bh, r);
+  c.clip();
+  c.fillStyle = 'rgba(252,248,240,0.88)';
+  c.fillRect(cx-bw*0.5, bodyY+bh*0.44, bw, bh*0.20);
+  c.fillStyle = 'rgba(0,0,0,0.55)';
+  c.fillRect(cx-bw*0.5, bodyY+bh*0.44, bw, Math.max(1, s*0.008));
+  c.fillRect(cx-bw*0.5, bodyY+bh*0.64, bw, Math.max(1, s*0.008));
+  // 标签上的小色点
+  c.fillStyle = col;
+  c.beginPath(); c.arc(cx, bodyY+bh*0.54, bw*0.11, 0, Math.PI*2); c.fill();
+  c.restore();
+  // 玻璃底部反光
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  rRect(c, cx-bw*0.22, bodyY+bh*0.82, bw*0.44, bh*0.08, bh*0.04);
+  c.fill();
+}
+
 function drawBomb(c,x,y,s,t){
   const cx = x+s*0.48, cy = y+s*0.52, r = s*0.28;
   const pulse = 0.12 + 0.10*Math.sin(t*4);
@@ -3837,6 +3964,271 @@ function drawPortalFx(c,e,p){
   c.strokeStyle = hexToRgba(col,1-p); c.lineWidth = 3*(1-p)+0.5;
   c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.stroke();
 }
+
+/* 颜料瓶碎裂：彩色液滴四散 + 一圈色环，颜色就是瓶子原来的颜色 */
+function drawBottleFx(c,e,p){
+  const x = e.x*CELL+CELL/2, y = e.y*CELL+CELL/2, s = CELL;
+  const col = COLOR_HEX[e.color] || '#f2ede4';
+  // 白闪
+  if(p < 0.18){
+    c.save(); c.globalAlpha = 1-p/0.18;
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(x,y,s*0.5,0,Math.PI*2); c.fill();
+    c.restore();
+  }
+  // 扩张色环
+  const rr = s*0.18 + p*s*0.85;
+  c.save();
+  c.strokeStyle = hexToRgba(col, 1-p);
+  c.lineWidth = 3.2*(1-p)+0.6;
+  c.beginPath(); c.arc(x,y,rr,0,Math.PI*2); c.stroke();
+  c.restore();
+  // 四散的液滴（角度固定，靠 p 推进，不依赖随机数以免每帧抖动）
+  c.save();
+  c.fillStyle = col;
+  for(let i=0;i<8;i++){
+    const a = i*Math.PI/4 + 0.3;
+    const d = s*(0.18 + p*0.62);
+    const dropR = s*0.055*(1-p*0.75);
+    if(dropR <= 0.3) continue;
+    c.globalAlpha = 1-p;
+    c.beginPath();
+    c.arc(x + Math.cos(a)*d, y + Math.sin(a)*d + p*p*s*0.30, dropR, 0, Math.PI*2);
+    c.fill();
+  }
+  c.restore();
+}
+
+/* ===== 染色流体：颜料从格顶淌下来，把整格箱子「浸」成瓶色 =====
+ * 纯绘制特效，不改任何游戏状态（箱子颜色在 doMove 里早就改好了）。
+ * 四层结构：
+ *   1) 液体本体：从格顶铺下来，前沿是一条带波浪的推进线
+ *   2) 前沿亮边：跟着波浪走的高光，看得出"正在流"
+ *   3) 下垂细流：前沿下面两条拉长的液须，液体在往下淌
+ *   4) 斜向湿高光 + 前沿横向亮带，最后整体淡出露出新色的箱子
+ * 所有随机量都用格子坐标做伪随机，保证同一次播放每帧形状稳定（不用 Math.random）。 */
+function drawDyeFx(c,e,p){
+  const s = CELL;
+  const col = COLOR_HEX[e.color] || '#f2ede4';
+  const oldCol = COLOR_HEX[e.from] || COLOR_HEX.white;
+  const t = Math.max(0, Math.min(1, p));
+
+  /* 箱子的实际绘制矩形（drawBox 的 pad = 0.10s），液体必须贴在这个矩形里，
+     否则会显得比箱子宽一圈，像挂了块帘子而不是浇在箱子上 */
+  const pad = s*0.10;
+  const bx = e.x*s + pad, by = e.y*s + pad;
+  const bw = s - pad*2, bh = bw - 2;
+  const rad = s*0.10;
+
+  /* 稳定伪随机：同一格永远同一串数 → 同 p 逐字节可复现 */
+  const rnd = (i) => {
+    const v = Math.sin((e.x*12.9898 + e.y*78.233 + i*37.719) * 43758.5453);
+    return v - Math.floor(v);
+  };
+
+  /* 整体淡出：72% 开始退（此时液体刚好铺满整箱），94% 退干净 */
+  const bodyA = t < 0.72 ? 1 : Math.max(0, 1 - (t-0.72)/0.22);
+
+  /* 液面前沿：0 → 停在箱子顶边起一小滩；1 → 铺满箱子并略微漫过底边。
+     覆盖在 t≈0.72 时刚好到满，与淡出起点对齐，避免"没浇满就开始退"。 */
+  const raw = t < 0.16 ? (t/0.16) * 0.26 : 0.26 + ((t-0.16)/0.56) * 0.82;
+  const front = by + bh * Math.min(1.05, raw);
+
+  /* 波浪：越到后面越平（液体铺开后静下来） */
+  const amp = bh * 0.055 * (1 - Math.min(1, t*1.25));
+  const SEG = 8;
+  const waveY = (i) => {
+    if(i <= 0 || i >= SEG) return 0;
+    return Math.sin(rnd(i)*6.283 + t*11.0) * amp;
+  };
+
+  /* ---- 圆角矩形路径（跟 drawBox 的 rRect 一致） ---- */
+  const roundRectPath = (ctx, x0, y0, w0, h0, r0) => {
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x0, y0, w0, h0, r0);
+    else {
+      ctx.moveTo(x0+r0, y0);
+      ctx.lineTo(x0+w0-r0, y0); ctx.quadraticCurveTo(x0+w0, y0, x0+w0, y0+r0);
+      ctx.lineTo(x0+w0, y0+h0-r0); ctx.quadraticCurveTo(x0+w0, y0+h0, x0+w0-r0, y0+h0);
+      ctx.lineTo(x0+r0, y0+h0); ctx.quadraticCurveTo(x0, y0+h0, x0, y0+h0-r0);
+      ctx.lineTo(x0, y0+r0); ctx.quadraticCurveTo(x0, y0, x0+r0, y0);
+      ctx.closePath();
+    }
+  };
+
+  c.save();
+
+  /* ===== 0. 旧色底：箱子在被染色前本来的样子 =====
+     这一步是整个特效"能看懂"的关键 —— 先把旧色的箱子照原样铺回去，
+     液体盖上来才有"从旧色变成新色"的对比；否则箱体已经变蓝、液体也是蓝的，
+     看上去只是箱子闪了一下。
+     ★ 旧色底必须整体淡出结束前就消失，否则液体退干净后会露出白箱（闪一下）。
+       所以它的 alpha 跟着 bodyA 一起走，bodyA=0 时旧色也完全没了。 */
+  if(bodyA > 0.012){
+    c.globalAlpha = bodyA;
+    c.fillStyle = shade(oldCol, -0.40);
+    roundRectPath(c, bx, by+2, bw, bh, rad); c.fill();
+
+    const gOld = c.createLinearGradient(bx, by, bx, by+bh);
+    gOld.addColorStop(0,    shade(oldCol, 0.18));
+    gOld.addColorStop(0.55, oldCol);
+    gOld.addColorStop(1,    shade(oldCol,-0.12));
+    c.fillStyle = gOld;
+    roundRectPath(c, bx, by, bw, bh, rad); c.fill();
+
+    /* 高光条 / 描边，跟 drawBox 同款，看起来就是"原来那个箱子" */
+    c.fillStyle = 'rgba(255,255,255,0.55)';
+    roundRectPath(c, bx+1.5, by+1.5, bw*0.65, 2, 1); c.fill();
+    c.strokeStyle = '#0a0806'; c.lineWidth = 2;
+    roundRectPath(c, bx, by, bw, bh, rad); c.stroke();
+    c.globalAlpha = 1;
+  }
+
+  if(bodyA <= 0.012){ c.restore(); return; }
+
+  /* 液体全部画在箱子矩形内 */
+  c.save();
+  roundRectPath(c, bx, by, bw, bh, rad);
+  c.clip();
+
+  /* ===== 1. 下垂细流（先画，一部分会藏在液体本体后面） ===== */
+  const st = Math.max(0, (t - 0.08) / 0.58);
+  if(st > 0 && st < 1.15){
+    c.lineCap = 'round';
+    for(let i = 0; i < 3; i++){
+      const cx0 = bx + bw * (0.16 + rnd(20+i) * 0.68);
+      const grow = Math.min(1, st*1.7);
+      const len = bh * (0.10 + rnd(30+i) * 0.20) * grow;
+      if(len < 0.8) continue;
+      const y0 = front + waveY(1 + (i%SEG));
+      const aD = bodyA * Math.max(0, Math.min(1, (1.15-st)*2.2));
+      if(aD <= 0.02) continue;
+      const w = Math.max(1, bw*0.038 * (1 - st*0.42));
+      c.beginPath();
+      c.moveTo(cx0, y0 - 1);
+      c.quadraticCurveTo(cx0 + bw*0.02*(rnd(40+i)-0.5), y0 + len*0.62, cx0, y0 + len);
+      c.strokeStyle = hexToRgba(shade(col,-0.12), 0.90*aD);
+      c.lineWidth = w;
+      c.stroke();
+      if(st > 0.34){
+        const br = w*0.60 * Math.max(0, 1 - Math.max(0, st-0.66)/0.42);
+        if(br > 0.3){
+          c.beginPath();
+          c.arc(cx0, y0 + len, br, 0, Math.PI*2);
+          c.fillStyle = hexToRgba(shade(col,-0.04), 0.92*aD);
+          c.fill();
+        }
+      }
+    }
+  }
+
+  /* ===== 2. 液体本体 ===== */
+  const traceBody = () => {
+    c.beginPath();
+    c.moveTo(bx, by - 0.5);
+    c.lineTo(bx + bw, by - 0.5);
+    c.lineTo(bx + bw, front + waveY(SEG));
+    for(let i = SEG - 1; i >= 0; i--){
+      const xa = bx + bw*i/SEG, ya = front + waveY(i);
+      c.quadraticCurveTo((xa + bx + bw*(i+1)/SEG)/2, ya - amp*0.30, xa, ya);
+    }
+    c.closePath();
+  };
+  traceBody();
+
+  /* 顶部厚实偏暗，贴近液面偏亮（薄膜），下半段是新色本体 */
+  const g1 = c.createLinearGradient(0, by, 0, Math.max(by + 1, front));
+  g1.addColorStop(0,    hexToRgba(shade(col,-0.30), bodyA * 0.98));
+  g1.addColorStop(0.55, hexToRgba(shade(col,-0.14), bodyA * 0.965));
+  g1.addColorStop(0.92, hexToRgba(shade(col, 0.08), bodyA * 0.95));
+  g1.addColorStop(1,    hexToRgba(shade(col, 0.26), bodyA * 0.92));
+  c.fillStyle = g1;
+  c.fill();
+
+  /* ===== 3. 竖向流痕：液体内几条深浅不同的流动纹 ===== */
+  if(front > by + bh*0.10){
+    c.save();
+    traceBody(); c.clip();
+    for(let i = 0; i < 6; i++){
+      const cx0 = bx + bw * (0.05 + rnd(50+i) * 0.90);
+      const wdt = bw * (0.028 + rnd(60+i) * 0.032);
+      const a = (0.10 + rnd(70+i) * 0.16) * bodyA;
+      const drift = (rnd(80+i) - 0.5) * bw * 0.10 * t;
+      const g3 = c.createLinearGradient(cx0, by, cx0, front);
+      g3.addColorStop(0,   hexToRgba(shade(col,-0.38), a*0.55));
+      g3.addColorStop(0.7, hexToRgba(shade(col,-0.34), a));
+      g3.addColorStop(1,   hexToRgba(shade(col, 0.10), 0));
+      c.fillStyle = g3;
+      const xTop = cx0, xBot = cx0 + drift*1.6;
+      c.beginPath();
+      c.moveTo(xTop, by - 0.5);
+      c.quadraticCurveTo((xTop+xBot)/2, (by+front)/2, xBot, front + bh*0.04);
+      c.lineTo(xBot + wdt, front + bh*0.04);
+      c.quadraticCurveTo((xTop+xBot)/2 + wdt, (by+front)/2, xTop + wdt, by - 0.5);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+  }
+
+  /* ===== 4. 液面前沿：亮边 + 下面一条极细暗边（做出厚度） ===== */
+  if(t < 0.94 && front > by + 1){
+    const traceFront = (dy) => {
+      c.beginPath();
+      c.moveTo(bx, front + waveY(0) + dy);
+      for(let i = 1; i <= SEG; i++){
+        const xa = bx + bw*(i-1)/SEG, xb2 = bx + bw*i/SEG;
+        const ya = front + waveY(i-1) + dy, yb = front + waveY(i) + dy;
+        c.quadraticCurveTo((xa+xb2)/2, (ya+yb)/2 - amp*0.30, xb2, yb);
+      }
+    };
+    traceFront(0);
+    c.strokeStyle = hexToRgba(shade(col, 0.72), 0.96 * Math.min(1, (1-t)*3.0) * bodyA);
+    c.lineWidth = Math.max(0.8, bh*0.020 * (1 - t*0.35));
+    c.lineCap = 'round';
+    c.stroke();
+
+    traceFront(Math.max(1, bh*0.018));
+    c.strokeStyle = hexToRgba(shade(col, -0.46), 0.62 * bodyA);
+    c.lineWidth = Math.max(0.8, bh*0.014);
+    c.stroke();
+  }
+
+  /* ===== 5. 湿高光：贴着液面的一小段渐变反光 ===== */
+  const ha = Math.min(1, t/0.10) * Math.min(1, (1-t)*2.6) * 0.85;
+  if(ha > 0.01 && front > by + bh*0.16){
+    const bandH = Math.min(bh*0.13, front - by);
+    if(bandH > 1){
+      const g2 = c.createLinearGradient(0, front - bandH, 0, front);
+      g2.addColorStop(0,    hexToRgba(shade(col, 0.55), 0));
+      g2.addColorStop(0.72, hexToRgba(shade(col, 0.50), 0.32*ha*bodyA));
+      g2.addColorStop(1,    hexToRgba(shade(col, 0.70), 0.56*ha*bodyA));
+      c.fillStyle = g2;
+      c.fillRect(bx, front - bandH, bw, bandH);
+    }
+  }
+
+  c.restore();  /* end clip */
+
+  /* ===== 6. 溅在箱子外的一点点飞沫（很快消失，增加"液体"感） ===== */
+  const sp = Math.max(0, 1 - Math.abs(t - 0.30)/0.26);
+  if(sp > 0.02){
+    for(let i = 0; i < 4; i++){
+      const ang = rnd(100+i) * Math.PI*2;
+      const rr = bw * (0.50 + rnd(110+i)*0.18) * (0.72 + 0.45*sp);
+      const dx = bx + bw*0.5 + Math.cos(ang)*rr;
+      const dy = by + bh*0.14 + Math.sin(ang)*rr*0.55;
+      const br = Math.max(0.6, bw*0.015 * (0.6 + rnd(120+i)*0.7) * sp);
+      c.beginPath();
+      c.arc(dx, dy, br, 0, Math.PI*2);
+      c.fillStyle = hexToRgba(shade(col, 0.12), 0.50*sp);
+      c.fill();
+    }
+  }
+
+  c.restore();
+}
+
 function drawEffects(c, roomId, now){
   for(const e of G.effects){
     if(e.roomId !== roomId) continue;
@@ -3845,6 +4237,8 @@ function drawEffects(c, roomId, now){
     else if(e.kind === 'fall') drawFallFx(c,e,p);
     else if(e.kind === 'explode') drawExplodeFx(c,e,p);
     else if(e.kind === 'portalFx') drawPortalFx(c,e,p);
+    else if(e.kind === 'bottleFx') drawBottleFx(c,e,p);
+    else if(e.kind === 'dyeFx') drawDyeFx(c,e,p);
   }
 }
 
@@ -4024,6 +4418,61 @@ const WorldBox = {
     return { roomId: other.id, room: other, lay: getLayout(level, other.id) };
   }
 };
+/* ============================================================
+   ★ 世界箱关卡「板面不变量」—— 箱子不许被关进墙里
+   ------------------------------------------------------------
+   边界格能不能走，取决于「这一刻」的房间邻接（findAdjacent 读 frozenPos）。
+   世界箱一移动，邻接关系当场重排，原本的通道口可能立刻变成墙。如果那一刻
+   正好有箱子（或世界箱自己）停在那格上，它就再也推不动了：外面没有房间可
+   以推过去，玩家也不可能站到房间外面来推它 —— 永久卡死。
+
+   这里不做任何"把箱子挪开/让它掉下去"的补救（那等于改机制），只把「会造
+   成这种局面」的那一步判成非法：等价于那面墙本来就推不进去。
+   ============================================================ */
+function wbBoxInWall(){
+  if(!G.level) return false;
+  for(const r of G.level.rooms){
+    for(let y = 0; y < r.h; y++){
+      for(let x = 0; x < r.w; x++){
+        const o = r.objects[y] && r.objects[y][x];
+        if(!o) continue;
+        if(o.o !== 'box' && o.o !== 'worldbox') continue;
+        const t = r.terrain[y] && r.terrain[y][x];
+        if(t && t.t === 'wall') return true;
+        if(isBorder(r, x, y) && !isPassage(G.level, r, x, y)) return true;
+      }
+    }
+  }
+  return false;
+}
+/* 世界箱被炸掉 / 被传送门盖住之后，它所属房间会从拓扑里彻底消失
+   （WorldBox.findByRoomId 只认 o.o==='worldbox'），整关再也走不通。 */
+function wbWorldBoxLost(){
+  if(!G.level) return false;
+  const list = G.wbRooms || [];
+  for(const rid of list){
+    if(!WorldBox.findByRoomId(G.level, rid)) return true;
+  }
+  return false;
+}
+function wbBoardBroken(){
+  if(!G.level || !hasWorldBoxes(G.level)) return false;
+  return wbBoxInWall() || wbWorldBoxLost();
+}
+/* 被规则挡下时的反馈：复用已有的 CRT 抖动样式，不新增任何 UI 元素 */
+let _wbShakeT = 0;
+function wbBlockedFeedback(){
+  try{
+    const now = Date.now();
+    if(now - _wbShakeT < 220) return;
+    _wbShakeT = now;
+    canvas.classList.remove('glitch-shake');
+    void canvas.offsetWidth;
+    canvas.classList.add('glitch-shake');
+    setTimeout(() => canvas.classList.remove('glitch-shake'), 300);
+  }catch(e){}
+}
+
 function isBorder(r,x,y){ return x === 0 || y === 0 || x === r.w-1 || y === r.h-1; }
 function getBorderSide(r,x,y){
   if(x === 0) return 'left';
@@ -4085,6 +4534,7 @@ const G = {
   head: null, facing: 'right', path: [], bodyColors: [], roomId: null,
   steps: 0, effects: [], doorAnim: {},
   pendingDeath: false, deathReason: null, deathDelay: 0, dead: false, win: false,
+  stuck: false,
   transition: null, undoStack: [],
   targetDone: 0, targetTotal: 0
 };
@@ -4208,10 +4658,19 @@ function startLevel(idx){
 function initPlay(data){
   G.level = clone(data);
   if(hasWorldBoxes(G.level)){ WorldBox.updateFrozenPositions(G.level); WorldBox.updateLayouts(G.level); }
+  /* 记下「本来就有世界箱」的房间：世界箱一旦从拓扑里消失，这些房间就废了 */
+  G.wbRooms = [];
+  for(const r of G.level.rooms){
+    for(let y = 0; y < r.h; y++) for(let x = 0; x < r.w; x++){
+      const o = r.objects[y] && r.objects[y][x];
+      if(o && o.o === 'worldbox' && o.roomId && G.wbRooms.indexOf(o.roomId) < 0) G.wbRooms.push(o.roomId);
+    }
+  }
   G.bodyColors = (G.level.start.bodyColors||[]).slice();
   G.facing = G.level.start.facing || 'right';
   G.dead = false; G.win = false; G.paused = false;
   G.pendingDeath = false; G.deathReason = null; G.deathDelay = 0;
+  G.stuck = false;
   G.doorAnim = {}; G.steps = 0; G.effects = []; G.undoStack = [];
   G.showBigMap = false; G.transition = null;
   const dir = DIRS[G.facing];
@@ -4336,13 +4795,36 @@ function canMoveInDirG(dirName){
   let __canEnterG = canEnter(G.level, nroom, nx, ny);
   const ent = entityAt(nroomId, nx, ny);
   if(!__canEnterG){
-    if(ent && (ent.type === 'box' || ent.type === 'worldbox' || ent.type === 'body')){
+    if(ent && (ent.type === 'box' || ent.type === 'worldbox' || ent.type === 'body' || ent.type === 'bottle')){
       __canEnterG = true;
     }
   }
   if(!__canEnterG) return false;
   if(ent && ent.type === 'shadowHead') return false;
   if(ent && ent.type === 'body' && ent.owner === 'player' && ent.k === 1) return false;
+  /* 颜料瓶：只校验"能推开"，推开后这格就空了 */
+  if(ent && ent.type === 'bottle'){
+    const pbnx = nx + dv.x, pbny = ny + dv.y;
+    let pbnroomId = nroomId, pbnroom = nroom, pbbx = pbnx, pbby = pbny;
+    if(pbnx < 0 || pbnx >= nroom.w || pbny < 0 || pbny >= nroom.h){
+      const pside = pbnx < 0 ? 'left' : pbnx >= nroom.w ? 'right' : pbny < 0 ? 'up' : 'down';
+      const padj = findAdjacentP(G.level, nroomId, pside);
+      if(!padj) return false;
+      if(pside === 'left' || pside === 'right'){ if(nroom.h !== padj.room.h) return false; }
+      else { if(nroom.w !== padj.room.w) return false; }
+      pbnroomId = padj.roomId; pbnroom = padj.room;
+      if(pside === 'left'){ pbbx = pbnroom.w-1; pbby = ny; }
+      else if(pside === 'right'){ pbbx = 0; pbby = ny; }
+      else if(pside === 'up'){ pbby = pbnroom.h-1; pbbx = nx; }
+      else { pbby = 0; pbbx = nx; }
+      if(pbbx < 0 || pbbx >= pbnroom.w || pbby < 0 || pbby >= pbnroom.h) return false;
+    }
+    if(!canEnter(G.level, pbnroom, pbbx, pbby)) return false;
+    if(entityAt(pbnroomId, pbbx, pbby)) return false;
+    const pbObj = pbnroom.objects[pbby] && pbnroom.objects[pbby][pbbx];
+    if(pbObj) return false;   // 瓶子推不进任何已有对象
+    return true;
+  }
   if(ent && (ent.type === 'box' || ent.type === 'worldbox' || ent.type === 'body')){
     const bnx = nx + dv.x, bny = ny + dv.y;
     let bnroomId = nroomId, bnroom = nroom, bbx = bnx, bby = bny;
@@ -4362,25 +4844,30 @@ function canMoveInDirG(dirName){
       if(bbx < 0 || bbx >= bnroom.w || bby < 0 || bby >= bnroom.h) return false;
     }
     if(!canEnter(G.level, bnroom, bbx, bby)) return false;
-    if(entityAt(bnroomId, bbx, bby)) return false;
+    /* 落点有实体则推不动；颜料瓶不算阻挡——箱子正是靠撞瓶来换色 */
+    const bEnt0 = entityAt(bnroomId, bbx, bby);
+    if(bEnt0 && bEnt0.type !== 'bottle') return false;
     const fObj = bnroom.objects[bby] && bnroom.objects[bby][bbx];
     if(fObj && fObj.o === 'bean') return false;
   }
   return true;
 }
 
+/* 死胡同不再判负：四方向都走不动时保持游戏继续、不弹失败界面，
+   玩家自己按 R 撤销刚才的几步即可脱身。
+   这里只刷新一个只读标志 G.stuck（供调试/后续提示使用），
+   绝不设置 pendingDeath / dead。 */
 function checkStuckG(){
-  if(G.dead || G.win || G.pendingDeath) return;
+  if(G.dead || G.win || G.pendingDeath){ G.stuck = false; return; }
   for(const d of ['up','down','left','right']){
-    if(canMoveInDirG(d)) return;
+    if(canMoveInDirG(d)){ G.stuck = false; return; }
   }
-  G.pendingDeath = true;
-  G.deathReason = 'stuck';
-  G.deathDelay = 0.6;
+  G.stuck = true;
 }
 
 function makeUndoSnapshot(){
   return {
+    steps: G.steps,
     head:{roomId:G.head.roomId, x:G.head.x, y:G.head.y},
     facing: G.facing, roomId: G.roomId,
     path: G.path.map(p => ({roomId:p.roomId, x:p.x, y:p.y})),
@@ -4414,6 +4901,8 @@ function restoreUndo(s){
       }
     }
   }
+  // 撤销也要把步数退回去，否则 HUD 步数会一直停在原值
+  if(typeof s.steps === 'number') G.steps = s.steps;
   G.head = {roomId:s.head.roomId, x:s.head.x, y:s.head.y};
   G.facing = s.facing;
   G.roomId = s.roomId;
@@ -4454,7 +4943,7 @@ function restoreUndo(s){
       r.objects[tb.y][tb.x] = tb.obj;
     }
   }
-  G.pendingDeath = false; G.dead = false;
+  G.pendingDeath = false; G.dead = false; G.stuck = false;
   G.effects = []; G.doorAnim = {};
   updateTargetCount();
   updateHud();
@@ -4509,7 +4998,7 @@ function doMove(dirName){
   let __canEnter = canEnter(G.level, nroom, nx, ny);
   const targetEnt = entityAt(nroomId, nx, ny);
   if(!__canEnter){
-    if(targetEnt && (targetEnt.type === 'box' || targetEnt.type === 'worldbox' || targetEnt.type === 'body')){
+    if(targetEnt && (targetEnt.type === 'box' || targetEnt.type === 'worldbox' || targetEnt.type === 'body' || targetEnt.type === 'bottle')){
       __canEnter = true;
     }
   }
@@ -4519,6 +5008,58 @@ function doMove(dirName){
   const isBomb = targetObj && targetObj.o === 'bomb';
   const isPortal = targetObj && targetObj.o === 'portal';
   const isBean = targetObj && targetObj.o === 'bean';
+  /* ===== 颜料瓶 =====
+   * 两个方向：
+   *  a) 玩家/影子蛇空手推瓶 -> 瓶子挪一格，路径上不能撞到别的东西
+   *  b) 推的是箱子，而箱子前面是瓶子 -> 瓶子碎裂，箱子就地变成瓶子颜色
+   * 瓶子本身永远不满足目标格（entityAt 里它是 'bottle' 而非 'box'）。 */
+  if(targetEnt && targetEnt.type === 'bottle'){
+    const bnx = nx + dv.x, bny = ny + dv.y;
+    let bnroomId = nroomId, bnroom = nroom, bbx = bnx, bby = bny;
+    if(bnx < 0 || bnx >= nroom.w || bny < 0 || bny >= nroom.h){
+      const bside = bnx < 0 ? 'left' : bnx >= nroom.w ? 'right' : bny < 0 ? 'up' : 'down';
+      const badj = findAdjacentP(G.level, nroomId, bside);
+      if(!badj) return false;
+      if(bside === 'left' || bside === 'right'){ if(nroom.h !== badj.room.h) return false; }
+      else { if(nroom.w !== badj.room.w) return false; }
+      bnroomId = badj.roomId; bnroom = badj.room;
+      if(bside === 'left'){ bbx = bnroom.w-1; bby = ny; }
+      else if(bside === 'right'){ bbx = 0; bby = ny; }
+      else if(bside === 'up'){ bby = bnroom.h-1; bbx = nx; }
+      else { bby = 0; bbx = nx; }
+      if(bbx < 0 || bbx >= bnroom.w || bby < 0 || bby >= bnroom.h) return false;
+    }
+    if(!canEnter(G.level, bnroom, bbx, bby)) return false;
+    if(entityAt(bnroomId, bbx, bby)) return false;
+    const bfObj = bnroom.objects[bby] && bnroom.objects[bby][bbx];
+    /* 瓶子被推到炸弹上：炸弹引爆、瓶子碎掉，两者一起消失（唯一允许推进去的对象） */
+    const bfBomb = !!(bfObj && bfObj.o === 'bomb');
+    if(bfObj && !bfBomb) return false;    // 其余对象（豆豆/传送门/箱子/另一只瓶子）照旧挡路
+    /* 挪瓶子 */
+    const bottleObj = nroom.objects[ny][nx];
+    nroom.objects[ny][nx] = null;
+    if(bfBomb){
+      bnroom.objects[bby][bbx] = null;
+      addEffect({kind:'bottleFx', roomId:bnroomId, x:bbx, y:bby, color:bottleObj.color, t:0, dur:0.55});
+      addEffect({kind:'explode', roomId:bnroomId, x:bbx, y:bby, t:0, dur:0.35});
+      AUDIO.sfxBomb();
+    } else {
+      bnroom.objects[bby][bbx] = bottleObj;
+    }
+    G.head = {roomId:nroomId, x:nx, y:ny};
+    G.path.push({roomId:nroomId, x:nx, y:ny});
+    const maxPB = G.bodyColors.length + 16;
+    if(G.path.length > maxPB) G.path = G.path.slice(-maxPB);
+    if(nroomId !== G.roomId) startTransition(nroomId);
+    AUDIO.sfxPush();
+    checkCrumbleAtBox(bnroomId, bbx, bby);
+    checkCrumbleAtHead();
+    checkCrumbleAtBody();
+    checkWin();
+    checkStuckG();
+    return true;
+  }
+
   let pushBox = null;
   if(targetEnt && targetEnt.type === 'body'){ if(targetEnt.owner === 'player' && targetEnt.k === 1) return false; pushBox = targetEnt; }
   else if(targetEnt && targetEnt.type === 'box') pushBox = targetEnt;
@@ -4540,13 +5081,21 @@ function doMove(dirName){
       if(bbx < 0 || bbx >= bnroom.w || bby < 0 || bby >= bnroom.h) return false;
     }
     if(!canEnter(G.level, bnroom, bbx, bby)) return false;
-    if(entityAt(bnroomId, bbx, bby)) return false;
+    /* 落点有实体则推不动；颜料瓶不算阻挡——箱子正是靠撞瓶来换色 */
+    const bEnt1 = entityAt(bnroomId, bbx, bby);
+    if(bEnt1 && bEnt1.type !== 'bottle') return false;
     const fObj = bnroom.objects[bby] && bnroom.objects[bby][bbx];
     if(fObj && fObj.o === 'bean') return false;
     const fBomb = fObj && fObj.o === 'bomb';
     const fPortal = fObj && fObj.o === 'portal';
+    /* 箱子要推进的格子是颜料瓶？世界箱不参与染色（它的颜色是拓扑锚点） */
+    const fBottle = !!(fObj && fObj.o === 'paintbottle' && pushBox.type !== 'worldbox');
+    const fBottleColor = fBottle ? fObj.color : null;
+    if(fBottle && pushBox.type === 'worldbox') return false;
     if(pushBox.type === 'worldbox'){
       if(fObj && fObj.o === 'bean') return false;
+      /* 推世界箱会让房间邻接当场重排：先留一份快照，重排后板面不合法就回滚 */
+      const wbSnap = makeUndoSnapshot();
       const fIsBomb = fObj && fObj.o === 'bomb';
       const fIsPortal = fObj && fObj.o === 'portal';
       const worldboxRoomId = pushBox.obj.roomId;
@@ -4597,6 +5146,15 @@ function doMove(dirName){
       checkCrumbleAtHead();
       checkCrumbleAtBody();
       checkBodyBreakOnRoomDisconnect();
+      /* 世界箱一动，房间邻接当场重排；身体断裂还会把断掉的那一节原地变成箱子。
+         重排/断裂之后如果有箱子被封进「已不是通道」的边界格（或某个世界箱从
+         拓扑里消失），这一步就是死局：整步回滚，当作那面墙推不进去。 */
+      if(wbBoardBroken()){
+        restoreUndo(wbSnap);
+        if(hasWorldBoxes(G.level)){ WorldBox.updateFrozenPositions(G.level); WorldBox.updateLayouts(G.level); }
+        wbBlockedFeedback();
+        return false;
+      }
       checkWin();
       checkStuckG();
       return true;
@@ -4607,7 +5165,14 @@ function doMove(dirName){
       const _pushType = 'box';
       if(fromCovered){ delete nroom.objects[ny][nx].coveredBox; }
       else { nroom.objects[ny][nx] = null; }
-      if(fBomb){ bnroom.objects[bby][bbx] = null; AUDIO.sfxBomb(); }
+      /* 前面是颜料瓶：瓶子碎掉，箱子就地染成瓶子颜色（这是唯一改色的途径） */
+      if(fBottle){
+        bnroom.objects[bby][bbx] = {o:_pushType, color: fBottleColor};
+        addEffect({kind:'bottleFx', roomId:bnroomId, x:bbx, y:bby, color:fBottleColor, t:0, dur:0.55});
+        addEffect({kind:'dyeFx', roomId:bnroomId, x:bbx, y:bby, color:fBottleColor, from:pushColor, t:0, dur:0.9});
+        AUDIO.sfxPortal();
+      }
+      else if(fBomb){ bnroom.objects[bby][bbx] = null; AUDIO.sfxBomb(); }
       else if(fPortal){
         const pair = findPortalPair(fObj.code, bnroomId, bbx, bby);
         const pairOccupied = pair ? !!entityAt(pair.roomId, pair.x, pair.y) : true;
@@ -4635,7 +5200,12 @@ function doMove(dirName){
         const p = __sh.path[idx];
         if(p){ const rr = getRoomP(p.roomId); if(rr && !rr.objects[p.y][p.x]) rr.objects[p.y][p.x] = {o:'box', color:__sh.bodyColors[j-1]}; }
       }
-      if(fBomb){ bnroom.objects[bby][bbx] = null; AUDIO.sfxBomb(); }
+      if(fBottle){
+        bnroom.objects[bby][bbx] = {o:'box', color: fBottleColor};
+        addEffect({kind:'bottleFx', roomId:bnroomId, x:bbx, y:bby, color:fBottleColor, t:0, dur:0.55});
+        addEffect({kind:'dyeFx', roomId:bnroomId, x:bbx, y:bby, color:fBottleColor, from:col, t:0, dur:0.9});
+      }
+      else if(fBomb){ bnroom.objects[bby][bbx] = null; AUDIO.sfxBomb(); }
       else if(fPortal){
         const pair = findPortalPair(fObj.code, bnroomId, bbx, bby);
         const pairOccupied = pair ? !!entityAt(pair.roomId, pair.x, pair.y) : true;
@@ -4658,7 +5228,12 @@ function doMove(dirName){
         const p = getBodyPos(j);
         if(p){ const rr = getRoomP(p.roomId); if(rr && !rr.objects[p.y][p.x]) rr.objects[p.y][p.x] = {o:'box', color:G.bodyColors[j-1]}; }
       }
-      if(fBomb){ bnroom.objects[bby][bbx] = null; AUDIO.sfxBomb(); }
+      if(fBottle){
+        bnroom.objects[bby][bbx] = {o:'box', color: fBottleColor};
+        addEffect({kind:'bottleFx', roomId:bnroomId, x:bbx, y:bby, color:fBottleColor, t:0, dur:0.55});
+        addEffect({kind:'dyeFx', roomId:bnroomId, x:bbx, y:bby, color:fBottleColor, from:col, t:0, dur:0.9});
+      }
+      else if(fBomb){ bnroom.objects[bby][bbx] = null; AUDIO.sfxBomb(); }
       else if(fPortal){
         const pair = findPortalPair(fObj.code, bnroomId, bbx, bby);
         /* FIX: 若出口被玩家头/身体占用，则箱子留在入口传送门上，不传送 */
@@ -4850,8 +5425,10 @@ function checkWin(){
           let ok = false;
           const ent = entityAt(room.id, x, y);
           if(ent){
-            const col = ent.type === 'head' ? 'white' : (ent.type === 'shadowHead' ? 'black' : ent.color);
-            if(col === t.color) ok = true;
+            /* 颜料瓶不满足任何目标格 —— 显式挡掉，不靠"颜色恰好不同"侥幸 */
+            const col = ent.type === 'bottle' ? null
+              : (ent.type === 'head' ? 'white' : (ent.type === 'shadowHead' ? 'black' : ent.color));
+            if(col && col === t.color) ok = true;
           }
           // 传送门双面桥接：入口和出口是"同一个逻辑格子的两面"
           // 若本侧目标没被占据，但另一侧同一传送门被占据且颜色匹配，也算占据
@@ -5558,6 +6135,7 @@ function drawRoomScene_base(room, headState, pathState, bodyColors, facing, now)
       const o = room.objects[y][x]; if(!o) continue;
       if(o.o === 'bean') drawBean(ctx,px,py,CELL,o.color,now);
       else if(o.o === 'box') drawBox(ctx,px,py,CELL,o.color);
+      else if(o.o === 'paintbottle') drawPaintBottle(ctx,px,py,CELL,o.color,now);
       else if(o.o === 'timebox') drawBox(ctx,px,py,CELL,o.color);
       else if(o.o === 'bomb') drawBomb(ctx,px,py,CELL,now);
       else if(o.o === 'portal'){
@@ -6189,7 +6767,7 @@ var I18N = {
     'level.empty': '暂无关卡',
     'level.emptyHint': '请先通过关卡编辑器导出 levels.js 并放到同目录',
     'howto.title': '玩法说明',
-    'howto.body': '<b>WASD</b> / 方向键：移动<br><b>R</b> / 空格：撤销一步<br><b>E</b>：重新开始本关<br><b>M</b>：打开 / 关闭大地图<br><b>ESC</b>：暂停 / 关闭弹窗<br><br>把对应颜色的箱子推到对应颜色的目标格即可过关。被完全堵死或碰到炸弹将立即失败。',
+    'howto.body': '<b>WASD</b> / 方向键：移动<br><b>R</b> / 空格：撤销一步<br><b>E</b>：重新开始本关<br><b>M</b>：打开 / 关闭大地图<br><b>ESC</b>：暂停 / 关闭弹窗<br><br>把对应颜色的箱子推到对应颜色的目标格即可过关。',
     'howto.close': '知道了',
     'settings.title': '设置',
     'settings.lang': '语言',
@@ -6229,7 +6807,7 @@ var I18N = {
     'level.empty': '暫無關卡',
     'level.emptyHint': '請先透過關卡編輯器匯出 levels.js 並放到同目錄',
     'howto.title': '玩法說明',
-    'howto.body': '<b>WASD</b> / 方向鍵：移動<br><b>R</b> / 空白鍵：復原一步<br><b>E</b>：重新開始本關<br><b>M</b>：開啟 / 關閉大地圖<br><b>ESC</b>：暫停 / 關閉彈窗<br><br>把對應顏色的箱子推到對應顏色的目標格即可過關。被完全堵死或碰到炸彈將立即失敗。',
+    'howto.body': '<b>WASD</b> / 方向鍵：移動<br><b>R</b> / 空白鍵：復原一步<br><b>E</b>：重新開始本關<br><b>M</b>：開啟 / 關閉大地圖<br><b>ESC</b>：暫停 / 關閉彈窗<br><br>把對應顏色的箱子推到對應顏色的目標格即可過關。',
     'howto.close': '知道了',
     'settings.title': '設定',
     'settings.lang': '語言',
@@ -6269,7 +6847,7 @@ var I18N = {
     'level.empty': 'No levels',
     'level.emptyHint': 'Export levels.js from the editor and place it in the same directory',
     'howto.title': 'How to Play',
-    'howto.body': '<b>WASD</b> / Arrow keys: move<br><b>R</b> / Space: undo one step<br><b>E</b>: restart level<br><b>M</b>: toggle big map<br><b>ESC</b>: pause / close dialogs<br><br>Push boxes of matching color onto targets of the same color to win. Getting stuck or touching a bomb fails immediately.',
+    'howto.body': '<b>WASD</b> / Arrow keys: move<br><b>R</b> / Space: undo one step<br><b>E</b>: restart level<br><b>M</b>: toggle big map<br><b>ESC</b>: pause / close dialogs<br><br>Push boxes of matching color onto targets of the same color to win.',
     'howto.close': 'Got it',
     'settings.title': 'Settings',
     'settings.lang': 'Language',
@@ -6309,7 +6887,7 @@ var I18N = {
     'level.empty': 'Keine Level',
     'level.emptyHint': 'Exportiere levels.js aus dem Editor ins gleiche Verzeichnis',
     'howto.title': 'Spielanleitung',
-    'howto.body': '<b>WASD</b> / Pfeiltasten: bewegen<br><b>R</b> / Leertaste: rückgängig<br><b>E</b>: Neustart<br><b>M</b>: große Karte<br><b>ESC</b>: Pause / Dialog schließen<br><br>Schiebe Kisten auf gleichfarbige Zielfelder. Blockiert oder Bombe = sofort verloren.',
+    'howto.body': '<b>WASD</b> / Pfeiltasten: bewegen<br><b>R</b> / Leertaste: rückgängig<br><b>E</b>: Neustart<br><b>M</b>: große Karte<br><b>ESC</b>: Pause / Dialog schließen<br><br>Schiebe Kisten auf gleichfarbige Zielfelder.',
     'howto.close': 'Verstanden',
     'settings.title': 'Einstellungen',
     'settings.lang': 'Sprache',
@@ -6349,7 +6927,7 @@ var I18N = {
     'level.empty': 'Aucun niveau',
     'level.emptyHint': "Exportez levels.js depuis l'éditeur dans le même dossier",
     'howto.title': 'Comment jouer',
-    'howto.body': '<b>WASD</b> / Flèches : déplacement<br><b>R</b> / Espace : annuler<br><b>E</b> : recommencer<br><b>M</b> : grande carte<br><b>ESC</b> : pause / fermer<br><br>Poussez les caisses sur les cibles de la même couleur. Bloqué ou bombe = échec immédiat.',
+    'howto.body': '<b>WASD</b> / Flèches : déplacement<br><b>R</b> / Espace : annuler<br><b>E</b> : recommencer<br><b>M</b> : grande carte<br><b>ESC</b> : pause / fermer<br><br>Poussez les caisses sur les cibles de la même couleur.',
     'howto.close': 'Compris',
     'settings.title': 'Paramètres',
     'settings.lang': 'Langue',
@@ -6389,7 +6967,7 @@ var I18N = {
     'level.empty': 'Nessun livello',
     'level.emptyHint': "Esporta levels.js dall'editor nella stessa cartella",
     'howto.title': 'Come giocare',
-    'howto.body': '<b>WASD</b> / Frecce: muovi<br><b>R</b> / Spazio: annulla<br><b>E</b>: riavvia<br><b>M</b>: mappa grande<br><b>ESC</b>: pausa / chiudi<br><br>Spingi le casse sui bersagli dello stesso colore. Bloccato o bomba = sconfitta immediata.',
+    'howto.body': '<b>WASD</b> / Frecce: muovi<br><b>R</b> / Spazio: annulla<br><b>E</b>: riavvia<br><b>M</b>: mappa grande<br><b>ESC</b>: pausa / chiudi<br><br>Spingi le casse sui bersagli dello stesso colore.',
     'howto.close': 'Capito',
     'settings.title': 'Impostazioni',
     'settings.lang': 'Lingua',
@@ -6429,7 +7007,7 @@ var I18N = {
     'level.empty': 'Sin niveles',
     'level.emptyHint': 'Exporta levels.js desde el editor a la misma carpeta',
     'howto.title': 'Cómo jugar',
-    'howto.body': '<b>WASD</b> / Flechas: mover<br><b>R</b> / Espacio: deshacer<br><b>E</b>: reiniciar<br><b>M</b>: mapa grande<br><b>ESC</b>: pausa / cerrar<br><br>Empuja cajas del color correspondiente a su objetivo. Bloqueado o bomba = derrota inmediata.',
+    'howto.body': '<b>WASD</b> / Flechas: mover<br><b>R</b> / Espacio: deshacer<br><b>E</b>: reiniciar<br><b>M</b>: mapa grande<br><b>ESC</b>: pausa / cerrar<br><br>Empuja cajas del color correspondiente a su objetivo.',
     'howto.close': 'Entendido',
     'settings.title': 'Ajustes',
     'settings.lang': 'Idioma',
@@ -6469,7 +7047,7 @@ var I18N = {
     'level.empty': 'Нет уровней',
     'level.emptyHint': 'Экспортируйте levels.js из редактора в ту же папку',
     'howto.title': 'Как играть',
-    'howto.body': '<b>WASD</b> / стрелки: движение<br><b>R</b> / пробел: отмена<br><b>E</b>: заново<br><b>M</b>: большая карта<br><b>ESC</b>: пауза / закрыть<br><br>Толкайте ящики на цели того же цвета. Тупик или бомба = мгновенное поражение.',
+    'howto.body': '<b>WASD</b> / стрелки: движение<br><b>R</b> / пробел: отмена<br><b>E</b>: заново<br><b>M</b>: большая карта<br><b>ESC</b>: пауза / закрыть<br><br>Толкайте ящики на цели того же цвета.',
     'howto.close': 'Понятно',
     'settings.title': 'Настройки',
     'settings.lang': 'Язык',
@@ -6509,7 +7087,7 @@ var I18N = {
     'level.empty': 'Seviye yok',
     'level.emptyHint': "Düzenleyiciden levels.js'yi aynı klasöre aktarın",
     'howto.title': 'Nasıl oynanır',
-    'howto.body': '<b>WASD</b> / oklar: hareket<br><b>R</b> / boşluk: geri al<br><b>E</b>: yeniden başlat<br><b>M</b>: büyük harita<br><b>ESC</b>: duraklat / kapat<br><br>Renkli kutuları aynı renk hedeflere it. Sıkışma veya bomba = anında yenilgi.',
+    'howto.body': '<b>WASD</b> / oklar: hareket<br><b>R</b> / boşluk: geri al<br><b>E</b>: yeniden başlat<br><b>M</b>: büyük harita<br><b>ESC</b>: duraklat / kapat<br><br>Renkli kutuları aynı renk hedeflere it.',
     'howto.close': 'Anladım',
     'settings.title': 'Ayarlar',
     'settings.lang': 'Dil',
@@ -6549,7 +7127,7 @@ var I18N = {
     'level.empty': 'ยังไม่มีด่าน',
     'level.emptyHint': 'ส่งออก levels.js จากตัวแก้ไขไปไว้ในโฟลเดอร์เดียวกัน',
     'howto.title': 'วิธีเล่น',
-    'howto.body': '<b>WASD</b> / ลูกศร: เคลื่อนที่<br><b>R</b> / เว้นวรรค: ย้อนกลับ<br><b>E</b>: เริ่มใหม่<br><b>M</b>: แผนที่ใหญ่<br><b>ESC</b>: หยุด / ปิด<br><br>ดันกล่องสีให้ตรงเป้าหมายสีเดียวกัน ติดหรือชนระเบิด = แพ้ทันที',
+    'howto.body': '<b>WASD</b> / ลูกศร: เคลื่อนที่<br><b>R</b> / เว้นวรรค: ย้อนกลับ<br><b>E</b>: เริ่มใหม่<br><b>M</b>: แผนที่ใหญ่<br><b>ESC</b>: หยุด / ปิด<br><br>ดันกล่องสีให้ตรงเป้าหมายสีเดียวกัน',
     'howto.close': 'เข้าใจแล้ว',
     'settings.title': 'ตั้งค่า',
     'settings.lang': 'ภาษา',
@@ -6589,7 +7167,7 @@ var I18N = {
     'level.empty': 'Belum ada level',
     'level.emptyHint': 'Ekspor levels.js dari editor ke folder yang sama',
     'howto.title': 'Cara Bermain',
-    'howto.body': '<b>WASD</b> / panah: gerak<br><b>R</b> / spasi: urungkan<br><b>E</b>: mulai ulang<br><b>M</b>: peta besar<br><b>ESC</b>: jeda / tutup<br><br>Dorong kotak ke target warna sama. Buntu atau bom = gagal langsung.',
+    'howto.body': '<b>WASD</b> / panah: gerak<br><b>R</b> / spasi: urungkan<br><b>E</b>: mulai ulang<br><b>M</b>: peta besar<br><b>ESC</b>: jeda / tutup<br><br>Dorong kotak ke target warna sama.',
     'howto.close': 'Mengerti',
     'settings.title': 'Pengaturan',
     'settings.lang': 'Bahasa',
@@ -6629,7 +7207,7 @@ var I18N = {
     'level.empty': 'Chưa có màn',
     'level.emptyHint': 'Xuất levels.js từ trình biên tập vào cùng thư mục',
     'howto.title': 'Cách chơi',
-    'howto.body': '<b>WASD</b> / mũi tên: di chuyển<br><b>R</b> / dấu cách: hoàn tác<br><b>E</b>: chơi lại<br><b>M</b>: bản đồ lớn<br><b>ESC</b>: tạm dừng / đóng<br><br>Đẩy hộp màu vào ô mục tiêu cùng màu. Bị kẹt hoặc bom = thua ngay.',
+    'howto.body': '<b>WASD</b> / mũi tên: di chuyển<br><b>R</b> / dấu cách: hoàn tác<br><b>E</b>: chơi lại<br><b>M</b>: bản đồ lớn<br><b>ESC</b>: tạm dừng / đóng<br><br>Đẩy hộp màu vào ô mục tiêu cùng màu.',
     'howto.close': 'Đã hiểu',
     'settings.title': 'Cài đặt',
     'settings.lang': 'Ngôn ngữ',
@@ -6669,7 +7247,7 @@ var I18N = {
     'level.empty': 'レベルがありません',
     'level.emptyHint': 'エディタから levels.js を書き出して同じフォルダに置いてください',
     'howto.title': '遊び方',
-    'howto.body': '<b>WASD</b> / 矢印キー：移動<br><b>R</b> / スペース：一手戻す<br><b>E</b>：最初から<br><b>M</b>：全体マップ<br><b>ESC</b>：ポーズ / ダイアログを閉じる<br><br>同じ色の箱を同じ色の目標に押し込めばクリア。詰み・爆弾は即失敗。',
+    'howto.body': '<b>WASD</b> / 矢印キー：移動<br><b>R</b> / スペース：一手戻す<br><b>E</b>：最初から<br><b>M</b>：全体マップ<br><b>ESC</b>：ポーズ / ダイアログを閉じる<br><br>同じ色の箱を同じ色の目標に押し込めばクリア。',
     'howto.close': '了解',
     'settings.title': '設定',
     'settings.lang': '言語',
@@ -6709,7 +7287,7 @@ var I18N = {
     'level.empty': '레벨 없음',
     'level.emptyHint': '에디터에서 levels.js를 같은 폴더로 내보내세요',
     'howto.title': '플레이 방법',
-    'howto.body': '<b>WASD</b> / 방향키: 이동<br><b>R</b> / 스페이스: 되돌리기<br><b>E</b>: 재시작<br><b>M</b>: 전체 지도<br><b>ESC</b>: 일시정지 / 닫기<br><br>같은 색 상자를 같은 색 목표로 밀어 넣으세요. 막히거나 폭탄에 닿으면 즉시 실패.',
+    'howto.body': '<b>WASD</b> / 방향키: 이동<br><b>R</b> / 스페이스: 되돌리기<br><b>E</b>: 재시작<br><b>M</b>: 전체 지도<br><b>ESC</b>: 일시정지 / 닫기<br><br>같은 색 상자를 같은 색 목표로 밀어 넣으세요.',
     'howto.close': '알겠어요',
     'settings.title': '설정',
     'settings.lang': '언어',
@@ -6749,7 +7327,7 @@ var I18N = {
     'level.empty': 'لا توجد مستويات',
     'level.emptyHint': 'صدّر levels.js من المحرر إلى نفس المجلد',
     'howto.title': 'طريقة اللعب',
-    'howto.body': '<b>WASD</b> / أسهم: الحركة<br><b>R</b> / مسافة: تراجع<br><b>E</b>: إعادة<br><b>M</b>: الخريطة الكبيرة<br><b>ESC</b>: إيقاف مؤقت / إغلاق<br><br>ادفع الصناديق إلى أهداف بنفس اللون. الانحصار أو القنبلة = خسارة فورية.',
+    'howto.body': '<b>WASD</b> / أسهم: الحركة<br><b>R</b> / مسافة: تراجع<br><b>E</b>: إعادة<br><b>M</b>: الخريطة الكبيرة<br><b>ESC</b>: إيقاف مؤقت / إغلاق<br><br>ادفع الصناديق إلى أهداف بنفس اللون.',
     'howto.close': 'فهمت',
     'settings.title': 'الإعدادات',
     'settings.lang': 'اللغة',
@@ -6789,7 +7367,7 @@ var I18N = {
     'level.empty': 'Sem níveis',
     'level.emptyHint': 'Exporte levels.js do editor para a mesma pasta',
     'howto.title': 'Como jogar',
-    'howto.body': '<b>WASD</b> / setas: mover<br><b>R</b> / espaço: desfazer<br><b>E</b>: reiniciar<br><b>M</b>: mapa grande<br><b>ESC</b>: pausar / fechar<br><br>Empurre caixas para alvos da mesma cor. Bloqueado ou bomba = derrota imediata.',
+    'howto.body': '<b>WASD</b> / setas: mover<br><b>R</b> / espaço: desfazer<br><b>E</b>: reiniciar<br><b>M</b>: mapa grande<br><b>ESC</b>: pausar / fechar<br><br>Empurre caixas para alvos da mesma cor.',
     'howto.close': 'Entendi',
     'settings.title': 'Configurações',
     'settings.lang': 'Idioma',
@@ -8192,6 +8770,9 @@ window.entityAt = function(roomId, x, y){
     var o = room.objects[y] && room.objects[y][x];
     if(o && o.o === 'box') return {type:'box', color:o.color};
     if(o && o.o === 'worldbox') return {type:'worldbox', color:o.color, obj:o, worldbox:true};
+    /* 颜料瓶：**故意**不返回 box 类型。它挡路、能被推开，但永远不满足目标格。
+       所以单独一个 'bottle' 类型，checkWin 拿到它时匹配不到任何目标颜色。 */
+    if(o && o.o === 'paintbottle') return {type:'bottle', color:o.color, obj:o};
     if(o && o.o === 'portal' && o.coveredBox){
       var cb = o.coveredBox;
       if(cb.o === 'worldbox') return {type:'worldbox', color:cb.color, obj:cb, worldbox:true, onPortal:true};
@@ -8252,6 +8833,49 @@ function moveOneShadow(sh, dirName){
     if(targetEnt.type === 'body' && targetEnt.snake === sh && targetEnt.k === 1) return false;
   }
 
+  /* 影子蛇空手推颜料瓶：瓶子挪一格，推不动就整步不动 */
+  if(targetEnt && targetEnt.type === 'bottle'){
+    var pnx = nx + dv.x, pny = ny + dv.y;
+    var pnroomId = nroomId, pnroom = nroom, pbx = pnx, pby = pny;
+    if(pnx < 0 || pnx >= nroom.w || pny < 0 || pny >= nroom.h){
+      var pbSide = pnx < 0 ? 'left' : pnx >= nroom.w ? 'right' : pny < 0 ? 'up' : 'down';
+      var pbAdj = findAdjacentP(G.level, nroomId, pbSide);
+      if(!pbAdj) return false;
+      if(pbSide === 'left' || pbSide === 'right'){ if(nroom.h !== pbAdj.room.h) return false; }
+      else { if(nroom.w !== pbAdj.room.w) return false; }
+      pnroomId = pbAdj.roomId; pnroom = pbAdj.room;
+      if(pbSide === 'left'){ pbx = pnroom.w-1; pby = ny; }
+      else if(pbSide === 'right'){ pbx = 0; pby = ny; }
+      else if(pbSide === 'up'){ pby = pnroom.h-1; pbx = nx; }
+      else { pby = 0; pbx = nx; }
+    }
+    if(isBorder(pnroom, pbx, pby) && !isPassage(G.level, pnroom, pbx, pby)) return false;
+    var pbT = pnroom.terrain[pby] && pnroom.terrain[pby][pbx];
+    if(pbT){
+      if(pbT.t === 'wall') return false;
+      if(pbT.t === 'door' && (1 + sh.bodyColors.length) !== pbT.n) return false;
+    }
+    if(entityAt(pnroomId, pbx, pby)) return false;
+    var pbFObj = pnroom.objects[pby] && pnroom.objects[pby][pbx];
+    /* 瓶子被推到炸弹上：炸弹引爆、瓶子碎掉，两者一起消失 */
+    var pbBomb = !!(pbFObj && pbFObj.o === 'bomb');
+    if(pbFObj && !pbBomb) return false;
+    if(pbBomb){
+      pnroom.objects[pby][pbx] = null;
+      addEffect({kind:'bottleFx', roomId:pnroomId, x:pbx, y:pby, color:targetObj.color, t:0, dur:0.55});
+      addEffect({kind:'explode', roomId:pnroomId, x:pbx, y:pby, t:0, dur:0.35});
+      AUDIO.sfxBomb();
+    } else {
+      pnroom.objects[pby][pbx] = targetObj;
+    }
+    nroom.objects[ny][nx] = null;
+    sh.head = {roomId:nroomId, x:nx, y:ny};
+    sh.path.push({roomId:nroomId, x:nx, y:ny});
+    var pbMaxP = sh.bodyColors.length + 16;
+    if(sh.path.length > pbMaxP) sh.path = sh.path.slice(-pbMaxP);
+    return true;
+  }
+
   if(targetEnt && (targetEnt.type === 'box' || targetEnt.type === 'worldbox' || targetEnt.type === 'body')){
     var bnx = nx + dv.x, bny = ny + dv.y;
     var bnroomId = nroomId, bnroom = nroom, bbx = bnx, bby = bny;
@@ -8273,11 +8897,25 @@ function moveOneShadow(sh, dirName){
       if(bt.t === 'wall') return false;
       if(bt.t === 'door' && (1 + sh.bodyColors.length) !== bt.n) return false;
     }
-    if(entityAt(bnroomId, bbx, bby)) return false;
+    /* 落点有实体则推不动；颜料瓶不算阻挡——箱子正是靠撞瓶来换色 */
+    var bEntS = entityAt(bnroomId, bbx, bby);
+    if(bEntS && bEntS.type !== 'bottle') return false;
     var fObj = bnroom.objects[bby] && bnroom.objects[bby][bbx];
     if(fObj && fObj.o === 'bean') return false;
 
     if(targetEnt.type === 'box' || targetEnt.type === 'worldbox'){
+      /* 箱子前面是颜料瓶：瓶碎 + 箱子染色（世界箱不参与） */
+      if(fObj && fObj.o === 'paintbottle' && targetEnt.type === 'box'){
+        if(nroom.objects[ny][nx] && nroom.objects[ny][nx].o === 'portal') delete nroom.objects[ny][nx].coveredBox;
+        else if(!targetEnt.onPortal) nroom.objects[ny][nx] = null;
+        bnroom.objects[bby][bbx] = {o:'box', color: fObj.color};
+        if(typeof addEffect === 'function'){ addEffect({kind:'bottleFx', roomId:bnroomId, x:bbx, y:bby, color:fObj.color, t:0, dur:0.55}); addEffect({kind:'dyeFx', roomId:bnroomId, x:bbx, y:bby, color:fObj.color, from:targetEnt.color, t:0, dur:0.9}); }
+        sh.head = {roomId:nroomId, x:nx, y:ny};
+        sh.path.push({roomId:nroomId, x:nx, y:ny});
+        var btMaxP = sh.bodyColors.length + 16;
+        if(sh.path.length > btMaxP) sh.path = sh.path.slice(-btMaxP);
+        return true;
+      }
       if(targetEnt.onPortal){
         if(nroom.objects[ny][nx] && nroom.objects[ny][nx].o === 'portal') delete nroom.objects[ny][nx].coveredBox;
       } else {
@@ -8690,13 +9328,15 @@ function fxLevelUnlocked(ti,li){
 // 转场：只保留"切出逐格掉落"，切出完成后新页面整体快速渐显（不做逐格浮现）
 var SCN={active:false,phase:'',t:0,outDur:0.44,inDur:0.18,pending:null,from:null,to:null,fromGrid:null,toGrid:null};
 
+// 手机版底部有虚拟控制区：地图的垂直基准要减掉它，否则整体会显得偏下
+function fxAvailH(H){ return H - (window.__padH || 0); }
 function fxMapGeom(){
   var sz=fxSize(), W=sz.W, H=sz.H, L=fxLay();
   // 转场网格 = 地图主体 + 四周各一圈墙/通道格
   var cols=L.cols+2, rows=L.rows+2;
   var cell=fxMapCellSize();
   var gw=cell*cols, gh=cell*rows;
-  return {ox:(W-gw)/2, oy:(H-gh)/2, cols:cols, rows:rows, cell:cell, W:W, H:H};
+  return {ox:(W-gw)/2, oy:(fxAvailH(H)-gh)/2, cols:cols, rows:rows, cell:cell, W:W, H:H};
 }
 function fxGridForScene(){
   var sz=fxSize(), W=sz.W, H=sz.H, gs=Math.min(W*0.72,H*0.72,540);
@@ -9112,7 +9752,7 @@ MAP.close=function(){ MAP.active=false; MAP.lastCell=''; MAP.slide.on=false; fxU
 MAP.geom=function(){
   var sz=fxSize(), L=fxLay(), cell=fxMapCellSize();
   var gw=cell*L.cols, gh=cell*L.rows;
-  return {ox:(sz.W-gw)/2, oy:(sz.H-gh)/2, cell:cell, cols:L.cols, rows:L.rows};
+  return {ox:(sz.W-gw)/2, oy:(fxAvailH(sz.H)-gh)/2, cell:cell, cols:L.cols, rows:L.rows};
 };
 MAP.cellAt=function(x,y){ return fxCellAt(x,y,fxMapPageInfo()); };
 MAP.walkable=function(x,y){ return fxMapWalkable(x,y); };
@@ -9266,7 +9906,7 @@ MAP.renderBase=function(t){
   var sz=fxSize(), W=sz.W, H=sz.H, L=fxLay();
   var cell=fxMapCellSize();
   var gw=cell*L.cols, gh=cell*L.rows;
-  var ox=(W-gw)/2, oy=(H-gh)/2;
+  var ox=(W-gw)/2, oy=Math.max(10,(fxAvailH(H)-gh)/2);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(G.hardMode) fxDarkBg(ctx,W,H,t);
   else { Starfield.update(W,H,1/60); Starfield.draw(ctx,W,H,t,0,0); }

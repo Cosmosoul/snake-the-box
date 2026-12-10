@@ -113,24 +113,24 @@ window.LEVELS = {
       "order": 4
     },
     {
-      "id": "theme_1ac8fc2493",
+      "id": "theme_el6jw5",
       "name": {
-        "zh-CN": "检查",
-        "zh-TW": "檢查",
-        "en": "Inspection",
-        "ja": "検査",
-        "ko": "검사",
-        "de": "Prüfung",
-        "fr": "Inspection",
-        "it": "Ispezione",
-        "es": "Inspección",
-        "ru": "Проверка",
-        "pt-BR": "Inspeção",
-        "tr": "Denetim",
-        "th": "การตรวจสอบ",
-        "id": "Pemeriksaan",
-        "vi": "Kiểm tra",
-        "ar": "فحص"
+        "zh-CN": "染色",
+        "zh-TW": "染色",
+        "en": "dyeing",
+        "ja": "染色",
+        "ko": "염색",
+        "de": "Färben",
+        "fr": "teinture",
+        "it": "colorazione",
+        "es": "teñido",
+        "ru": "окрашивание",
+        "pt-BR": "tingimento",
+        "tr": "boyama",
+        "th": "การย้อมสี",
+        "id": "pewarnaan",
+        "vi": "nhuộm màu",
+        "ar": "صباغة"
       },
       "order": 5
     },
@@ -2223,7 +2223,7 @@ window.LEVELS = {
     {
       "id": "lv_z1uhhd",
       "themeId": "theme_3afe7b537a",
-      "orderInTheme": 3,
+      "orderInTheme": 5,
       "name": {
         "zh-CN": "数字3",
         "en": "数字3"
@@ -2493,7 +2493,7 @@ window.LEVELS = {
     {
       "id": "lv_mahyt5",
       "themeId": "theme_3afe7b537a",
-      "orderInTheme": 2,
+      "orderInTheme": 3,
       "name": {
         "zh-CN": "数字4",
         "en": "数字4"
@@ -4220,7 +4220,7 @@ window.LEVELS = {
     {
       "id": "lv_1jk0nh",
       "themeId": "theme_cf1a8231a0",
-      "orderInTheme": 1,
+      "orderInTheme": 2,
       "name": {
         "zh-CN": "房间2",
         "en": "房间2"
@@ -5149,8 +5149,8 @@ window.LEVELS = {
     },
     {
       "id": "lv_cczgdr",
-      "themeId": "theme_1ac8fc2493",
-      "orderInTheme": 0,
+      "themeId": "theme_cf1a8231a0",
+      "orderInTheme": 1,
       "name": {
         "zh-CN": "检查1",
         "en": "检查1"
@@ -5406,8 +5406,8 @@ window.LEVELS = {
     },
     {
       "id": "lv_je9d4m",
-      "themeId": "theme_1ac8fc2493",
-      "orderInTheme": 2,
+      "themeId": "theme_cf1a8231a0",
+      "orderInTheme": 4,
       "name": {
         "zh-CN": "检查2",
         "en": "检查2"
@@ -5959,8 +5959,8 @@ window.LEVELS = {
     },
     {
       "id": "lv_k9grr5",
-      "themeId": "theme_1ac8fc2493",
-      "orderInTheme": 1,
+      "themeId": "theme_cf1a8231a0",
+      "orderInTheme": 3,
       "name": {
         "zh-CN": "检查3",
         "en": "检查3"
@@ -9846,7 +9846,7 @@ window.LEVELS = {
     {
       "id": "lv_iftedm",
       "themeId": "theme_3afe7b537a",
-      "orderInTheme": 4,
+      "orderInTheme": 2,
       "name": {
         "zh-CN": "新关卡",
         "en": "新关卡"
@@ -11488,7 +11488,7 @@ window.LEVELS = {
     {
       "id": "lv_phdh21",
       "themeId": "theme_3afe7b537a",
-      "orderInTheme": 5,
+      "orderInTheme": 6,
       "name": {
         "zh-CN": "新关卡",
         "en": "新关卡"
@@ -13294,7 +13294,7 @@ window.LEVELS = {
                 },
                 "color": "red",
                 "_glow": 1,
-                "_glowT": 171143.59180000002
+                "_glowT": 29.4282
               },
               null,
               {
@@ -13306,7 +13306,7 @@ window.LEVELS = {
                 },
                 "color": "green",
                 "_glow": 1,
-                "_glowT": 171143.59180000002
+                "_glowT": 29.4282
               },
               null,
               null
@@ -13332,7 +13332,7 @@ window.LEVELS = {
                 },
                 "color": "purple",
                 "_glow": 1,
-                "_glowT": 171143.59180000002
+                "_glowT": 29.4282
               },
               null,
               null,
@@ -13716,6 +13716,1375 @@ window.LEVELS = {
       "start": {
         "roomId": "r_90z5ny",
         "x": 5,
+        "y": 1,
+        "facing": "right",
+        "bodyColors": []
+      },
+      "passageWidth": 3,
+      "shadows": []
+    },
+    {
+      "id": "lv_7hnwfd",
+      "themeId": "theme_el6jw5",
+      "orderInTheme": 0,
+      "name": {
+        "zh-CN": "新关卡",
+        "en": "新关卡"
+      },
+      "rooms": [
+        {
+          "id": "r_92bzvv",
+          "w": 6,
+          "h": 6,
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              {
+                "t": "target",
+                "color": "red"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "spawn"
+              },
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              {
+                "o": "box",
+                "color": "white"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "o": "paintbottle",
+                "color": "red"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "layout": [
+        {
+          "roomId": "r_92bzvv",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "start": {
+        "roomId": "r_92bzvv",
+        "x": 1,
+        "y": 1,
+        "facing": "right",
+        "bodyColors": []
+      },
+      "passageWidth": 3,
+      "shadows": []
+    },
+    {
+      "id": "lv_wjh5mr",
+      "themeId": "theme_el6jw5",
+      "orderInTheme": 1,
+      "name": {
+        "zh-CN": "新关卡",
+        "en": "新关卡"
+      },
+      "rooms": [
+        {
+          "id": "r_rkz9b1",
+          "w": 5,
+          "h": 5,
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              {
+                "t": "wall"
+              }
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              {
+                "t": "wall"
+              }
+            ],
+            [
+              null,
+              null,
+              {
+                "t": "target",
+                "color": "green"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "spawn"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "o": "box",
+                "color": "blue"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "id": "r_6uqazk",
+          "w": 4,
+          "h": 5,
+          "terrain": [
+            [
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "paintbottle",
+                "color": "green"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "layout": [
+        {
+          "roomId": "r_rkz9b1",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r_6uqazk",
+          "x": 400,
+          "y": 0
+        }
+      ],
+      "start": {
+        "roomId": "r_rkz9b1",
+        "x": 1,
+        "y": 1,
+        "facing": "right",
+        "bodyColors": []
+      },
+      "passageWidth": 3,
+      "shadows": []
+    },
+    {
+      "id": "lv_aklm1o",
+      "themeId": "theme_3afe7b537a",
+      "orderInTheme": 4,
+      "name": {
+        "zh-CN": "新关卡",
+        "en": "新关卡"
+      },
+      "rooms": [
+        {
+          "id": "r_7eq60j",
+          "w": 7,
+          "h": 10,
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              {
+                "t": "crumble",
+                "n": 3
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "t": "target",
+                "color": "white"
+              },
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "door",
+                "n": 4
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "spawn"
+              },
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "layout": [
+        {
+          "roomId": "r_7eq60j",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "start": {
+        "roomId": "r_7eq60j",
+        "x": 1,
+        "y": 1,
+        "facing": "right",
+        "bodyColors": []
+      },
+      "passageWidth": 3,
+      "shadows": []
+    },
+    {
+      "id": "lv_qotext",
+      "themeId": "theme_3afe7b537a",
+      "orderInTheme": 7,
+      "name": {
+        "zh-CN": "新关卡",
+        "en": "新关卡"
+      },
+      "rooms": [
+        {
+          "id": "r_ukp31r",
+          "w": 8,
+          "h": 8,
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "door",
+                "n": 5
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "target",
+                "color": "green"
+              },
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "door",
+                "n": 3
+              },
+              null,
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "door",
+                "n": 4
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "crumble",
+                "n": 9
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "door",
+                "n": 2
+              },
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "green"
+              },
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              {
+                "o": "spawn"
+              },
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "white"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "layout": [
+        {
+          "roomId": "r_ukp31r",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "start": {
+        "roomId": "r_ukp31r",
+        "x": 3,
+        "y": 6,
+        "facing": "right",
+        "bodyColors": []
+      },
+      "passageWidth": 3,
+      "shadows": []
+    },
+    {
+      "id": "lv_firuv2",
+      "themeId": "theme_3afe7b537a",
+      "orderInTheme": 8,
+      "name": {
+        "zh-CN": "新关卡",
+        "en": "新关卡"
+      },
+      "rooms": [
+        {
+          "id": "r_1ouzcr",
+          "w": 12,
+          "h": 5,
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              {
+                "t": "door",
+                "n": 3
+              },
+              null,
+              null,
+              null,
+              null,
+              {
+                "t": "door",
+                "n": 3
+              },
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "crumble",
+                "n": 5
+              },
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null,
+              null,
+              null,
+              null,
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null,
+              {
+                "t": "crumble",
+                "n": 4
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "spawn"
+              },
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              {
+                "o": "box",
+                "color": "blue"
+              },
+              null,
+              null,
+              {
+                "o": "box",
+                "color": "blue"
+              },
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "layout": [
+        {
+          "roomId": "r_1ouzcr",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "start": {
+        "roomId": "r_1ouzcr",
+        "x": 1,
+        "y": 1,
+        "facing": "right",
+        "bodyColors": []
+      },
+      "passageWidth": 3,
+      "shadows": []
+    },
+    {
+      "id": "lv_r0ucty",
+      "themeId": "theme_3afe7b537a",
+      "orderInTheme": 9,
+      "name": {
+        "zh-CN": "新关卡",
+        "en": "新关卡"
+      },
+      "rooms": [
+        {
+          "id": "r_x1zzyh",
+          "w": 7,
+          "h": 7,
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              {
+                "t": "wall"
+              },
+              null,
+              {
+                "t": "crumble",
+                "n": 9
+              },
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              {
+                "t": "door",
+                "n": 3
+              },
+              null,
+              {
+                "t": "wall"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "t": "wall"
+              },
+              null,
+              {
+                "t": "door",
+                "n": 4
+              },
+              null,
+              {
+                "t": "crumble",
+                "n": 9
+              },
+              null
+            ],
+            [
+              null,
+              {
+                "t": "target",
+                "color": "white"
+              },
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null,
+              {
+                "t": "wall"
+              },
+              {
+                "t": "target",
+                "color": "blue"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "objects": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "spawn"
+              },
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null
+            ],
+            [
+              null,
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              {
+                "o": "bean",
+                "color": "blue"
+              },
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "layout": [
+        {
+          "roomId": "r_x1zzyh",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "start": {
+        "roomId": "r_x1zzyh",
+        "x": 1,
         "y": 1,
         "facing": "right",
         "bodyColors": []
